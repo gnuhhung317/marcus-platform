@@ -1,0 +1,176 @@
+openapi: 3.0.3
+info:
+  title: Marcus Subscriptions API
+  version: 1.0.0
+  description: Live subscription contract for trader access, bot subscriber lookup, and admin force-cancel.
+servers:
+  - url: https://api.example.local
+
+paths:
+  /api/v1/subscriptions/{botId}:
+    post:
+      summary: Subscribe the authenticated trader to a bot
+      parameters:
+        - name: botId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BotSubscriptionResult'
+    delete:
+      summary: Unsubscribe the authenticated trader from a bot
+      parameters:
+        - name: botId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BotSubscriptionResult'
+
+  /api/v1/subscriptions:
+    get:
+      summary: List active subscriptions for the authenticated trader
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MySubscriptionsResult'
+
+  /api/v1/subscriptions/{botId}/active:
+    get:
+      summary: List active subscribers for a bot
+      parameters:
+        - name: botId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BotSubscriptionResult'
+
+  /api/v1/subscriptions/{botId}/connect:
+    post:
+      summary: Connect executor to a subscription using wsToken
+      parameters:
+        - name: botId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConnectRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BotSubscriptionResult'
+
+  /api/v1/subscriptions/{subscriptionId}/delivery-summary:
+    get:
+      summary: Delivery summary for a subscription
+      parameters:
+        - name: subscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+
+  /api/v1/admin/subscriptions/{userSubscriptionId}/force-cancel:
+    patch:
+      summary: Force cancel an active subscription
+      parameters:
+        - name: userSubscriptionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForceCancelRequest'
+      responses:
+        '200':
+          description: OK
+
+components:
+  schemas:
+    BotSubscriptionResult:
+      type: object
+      properties:
+        botId:
+          type: string
+        wsToken:
+          type: string
+        status:
+          type: string
+
+    SubscriptionSummaryResult:
+      type: object
+      properties:
+        botId:
+          type: string
+        botName:
+          type: string
+        tradingPair:
+          type: string
+        status:
+          type: string
+        subscribedAt:
+          type: string
+          format: date-time
+
+    MySubscriptionsResult:
+      type: object
+      properties:
+        wsToken:
+          type: string
+        localExecutorInstruction:
+          type: string
+        subscriptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SubscriptionSummaryResult'
+
+    ConnectRequest:
+      type: object
+      properties:
+        wsToken:
+          type: string
+
+    ForceCancelRequest:
+      type: object
+      properties:
+        reason:
+          type: string
